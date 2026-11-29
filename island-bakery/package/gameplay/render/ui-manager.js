@@ -38,10 +38,9 @@
         return true;
       }
 
-      // 检查设置面板
+      // 检查设置面板（点具体按钮；点空白关闭）
       if (AIGCUtils.UIManager.showSettings) {
-        AIGCUtils.UIManager.showSettings = false;
-        return true;
+        return AIGCUtils.UIManager.handleSettingsClick(x, y);
       }
 
       // 检查成就面板
@@ -162,17 +161,65 @@
 
     drawSettings: function (renderer) {
       renderer.drawRect(0, 0, renderer.width, renderer.height, [0, 0, 0, 0.7]);
-      renderer.drawRect(40, 150, renderer.width - 80, 300, renderer.colors.ui_bg);
-      renderer.drawText("设置", renderer.width / 2 - 30, 170, 24, renderer.colors.gold);
+      renderer.drawRect(40, 120, renderer.width - 80, 360, renderer.colors.ui_bg);
+      renderer.drawText("设置", renderer.width / 2 - 30, 140, 24, renderer.colors.gold);
 
       var sound = AIGCUtils.SoundManager;
       var bgmText = sound && sound.bgmEnabled ? "BGM: 开" : "BGM: 关";
       var sfxText = sound && sound.sfxEnabled ? "音效: 开" : "音效: 关";
+      var cx = renderer.width / 2 - 80;
 
-      renderer.drawButton(renderer.width / 2 - 80, 220, 160, 40, bgmText, renderer.colors.wood);
-      renderer.drawButton(renderer.width / 2 - 80, 280, 160, 40, sfxText, renderer.colors.wood);
-      renderer.drawButton(renderer.width / 2 - 80, 340, 160, 40, "重置游戏", renderer.colors.red);
-      renderer.drawButton(renderer.width / 2 - 50, 400, 100, 36, "关闭", renderer.colors.ui_bg);
+      renderer.drawButton(cx, 180, 160, 40, bgmText, renderer.colors.wood);
+      renderer.drawButton(cx, 240, 160, 40, sfxText, renderer.colors.wood);
+      renderer.drawButton(cx, 300, 160, 40, "添加到桌面", renderer.colors.wood);
+      renderer.drawButton(cx, 360, 160, 40, "重置进度", renderer.colors.red);
+      renderer.drawButton(renderer.width / 2 - 50, 430, 100, 36, "关闭", renderer.colors.ui_bg);
+    },
+
+    handleSettingsClick: function (x, y) {
+      var cx = (AIGCUtils.Renderer ? AIGCUtils.Renderer.width : 896) / 2 - 80;
+      var hit = function (bx, by, bw, bh) {
+        return x >= bx && x <= bx + bw && y >= by && y <= by + bh;
+      };
+      if (hit(cx, 180, 160, 40) && AIGCUtils.SoundManager) {
+        var nextBgm = !AIGCUtils.SoundManager.bgmEnabled;
+        if (AIGCUtils.SoundManager.setBgmEnabled) AIGCUtils.SoundManager.setBgmEnabled(nextBgm);
+        else AIGCUtils.SoundManager.bgmEnabled = nextBgm;
+        if (AIGCUtils.SoundManager.saveSettings) AIGCUtils.SoundManager.saveSettings();
+        console.log("[UI] toggle BGM", AIGCUtils.SoundManager.bgmEnabled);
+        return true;
+      }
+      if (hit(cx, 240, 160, 40) && AIGCUtils.SoundManager) {
+        var nextSfx = !AIGCUtils.SoundManager.sfxEnabled;
+        if (AIGCUtils.SoundManager.setSfxEnabled) AIGCUtils.SoundManager.setSfxEnabled(nextSfx);
+        else AIGCUtils.SoundManager.sfxEnabled = nextSfx;
+        if (AIGCUtils.SoundManager.saveSettings) AIGCUtils.SoundManager.saveSettings();
+        console.log("[UI] toggle SFX", AIGCUtils.SoundManager.sfxEnabled);
+        return true;
+      }
+      if (hit(cx, 300, 160, 40)) {
+        if (AIGCUtils.ShortcutManager) AIGCUtils.ShortcutManager.addToDesktop();
+        return true;
+      }
+      if (hit(cx, 360, 160, 40)) {
+        try {
+          if (typeof KwaiStorage !== "undefined" && KwaiStorage.clearSync) {
+            KwaiStorage.clearSync();
+            console.log("[UI] progress reset via clearStorage");
+          }
+        } catch (e) {
+          console.warn("[UI] reset progress failed", e);
+        }
+        AIGCUtils.UIManager.showSettings = false;
+        if (typeof location !== "undefined" && location.reload) location.reload();
+        return true;
+      }
+      if (hit((AIGCUtils.Renderer ? AIGCUtils.Renderer.width : 896) / 2 - 50, 430, 100, 36)) {
+        AIGCUtils.UIManager.showSettings = false;
+        return true;
+      }
+      AIGCUtils.UIManager.showSettings = false;
+      return true;
     },
 
     drawAchievements: function (renderer) {

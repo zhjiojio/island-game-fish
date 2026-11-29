@@ -10,7 +10,9 @@
     direction: 1,
     timer: 0,
     waitDuration: 0,
-    biteWindow: 1000,
+    biteWindow: 2000,
+    /** 咬钩后多久内提竿算完美（影响鱼种/品质） */
+    perfectHookMs: 1000,
     hookX: 480,
     hookY: 275,
     bubbleX: 480,
@@ -201,7 +203,7 @@
         return false;
       }
       if (this.phase !== "bite") return false;
-      this.perfectHook = this.timer <= 350;
+      this.perfectHook = this.timer <= this.perfectHookMs;
       this.phase = "reeling";
       this.timer = 0;
       this.struggleTime = 0;
@@ -211,7 +213,7 @@
       this.reelHeld = false;
       // 提竿进拉锯后全程播拉线循环，直到收杆成功/断线/离区
       if (AIGCUtils.SoundManager) AIGCUtils.SoundManager.playLoop("fish.reel");
-      console.log("[Prototype] Fish hooked", this.perfectHook);
+      console.log("[Prototype] Fish hooked", this.perfectHook, "windowMs=", this.perfectHookMs, "biteWindow=", this.biteWindow);
       return true;
     },
 
@@ -463,7 +465,10 @@
       }
       if (this.phase === "bite") {
         this.timer += dt;
-        if (this.timer > this.biteWindow) this.escapeFish("提竿太晚");
+        if (this.timer > this.biteWindow) {
+          console.log("[Prototype] Bite timeout", this.timer, ">", this.biteWindow);
+          this.escapeFish("提竿太晚");
+        }
         return;
       }
       if (this.phase === "reeling") {

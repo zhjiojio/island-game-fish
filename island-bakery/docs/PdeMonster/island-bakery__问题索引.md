@@ -51,4 +51,12 @@
 | R0044 | 2026-11-22 | 烤鱼店/底栏布局 | 五等分物体+同宽木牌，均匀间距不挤窄 | 已重新打开 | R0043 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
 | R0045 | 2026-11-22 | 烤鱼店/桌面带布局 | 半桌宽五等分竖排物体+同宽木牌 | 待用户验收 | R0044 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
 | R0046 | 2026-11-22 | 烤鱼店/成品烤鱼 | 落盘脚点上提避开底栏木牌 | 待用户验收 | R0045 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
+| R0047 | 2026-11-23 | 烤鱼店/底板木桌 | 用户自换修好底板；横屏继续用 ui-skin-shop-land | 待用户验收 | 无 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
+| R0048 | 2026-11-25 | 烤鱼店/底栏与成品 | 图标左移17 Y=428；木牌在图标下；R0048e 木牌+文字 Y→429 | 待用户验收 | R0045/R0046 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
+| R0051 | 2026-11-27 | 烤鱼店/兔与成品高度 | 静帧兔脚 y=400；合表底边封顶≤400；R0051b 成品改回 y=410 | 待用户验收 | R0015/R0048 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
+| R0049 | 2026-11-27 | 钓鱼区/提竿时机 | 咬钩窗口 1s→2s；完美提竿 350ms→1000ms | 待用户验收 | 无 | `docs/PdeMonster/island-bakery__钓鱼区.md` |
+| R0050 | 2026-11-27 | 烤鱼店/横屏底板 | 扣掉椰子桌左前方筐与叶子并替换 ui-skin-shop-land | 待用户验收 | R0047 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
+| R0052 | 2026-11-27 | 背包/生鱼列表 | 生鱼行居中；去掉「优质 x」 | 待用户验收 | 无 | `docs/PdeMonster/island-bakery__背包.md` |
+| R0053 | 2026-11-28 | 烤鱼店/横屏椰汁提示 | 敲开/插吸管与空闲「点击椰子开始制作椰汁」同高 | 待用户验收 | R0028 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
+| R0054 | 2026-11-29 | 交付/Yoola 打包合规 | 禁词「游戏」与 title；接入桌面快捷方式；checklist；打 zip | 待用户验收 | R0038 | `docs/codeMonkey/specs/2026-11-29--12-Yoola校验禁词与快捷方式打包合规-design.md` |
 | R0038 | 2026-11-22 | 启动/交付包体 | 音效目录大小写致主包超限；脚手架扫描报错 | 待用户验收 | R0037 | `docs/PdeMonster/island-bakery__启动加载.md` |

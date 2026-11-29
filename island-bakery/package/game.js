@@ -57,7 +57,7 @@ require("./kwaiOpenApi/kwai-base.js"); // 生命周期
 // require("./kwaiOpenApi/kwai-device.js");
 // require("./kwaiOpenApi/kwai-open.js");
 // require("./kwaiOpenApi/kwai-record.js");
-// require("./kwaiOpenApi/kwai-shortcut.js");
+require("./kwaiOpenApi/kwai-shortcut.js"); // 桌面快捷方式
 // require("./kwaiOpenApi/kwai-siderbar.js");
 // require("./kwaiOpenApi/kwai-commonuse.js");
 // require("./kwaiOpenApi/kwai-official.js");
@@ -80,6 +80,7 @@ require("./gameplay/core/ad-manager.js");
 require("./gameplay/core/tutorial.js");
 require("./gameplay/core/onboarding.js");
 require("./gameplay/core/share-manager.js");
+require("./gameplay/core/shortcut-manager.js");
 require("./gameplay/core/offline-manager.js");
 require("./gameplay/core/achievement.js");
 require("./gameplay/core/sound-manager.js");

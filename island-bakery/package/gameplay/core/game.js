@@ -42,6 +42,10 @@
       AIGCUtils.Selling.init();
       if (AIGCUtils.AnimDriver) AIGCUtils.AnimDriver.init();
       if (AIGCUtils.SoundManager) AIGCUtils.SoundManager.init();
+      if (AIGCUtils.ShortcutManager) AIGCUtils.ShortcutManager.init();
+      if (AIGCUtils.ShareManager && AIGCUtils.ShareManager.registerSystemShare) {
+        AIGCUtils.ShareManager.registerSystemShare();
+      }
       this.bindEvents();
       this.bindLifecycle();
       if (!AIGCUtils.GameState.lastOnlineTime) AIGCUtils.GameState.lastOnlineTime = Date.now();

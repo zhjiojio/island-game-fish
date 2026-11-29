@@ -249,7 +249,7 @@
       { key: "anim_fish_sea_gif_land_3", path: "res/Image/sprites/anim/fish_sea_gif_land_atlas3.png?v=5" },
       { key: "anim_rabbit_fish_cast", path: "res/Image/sprites/anim/rabbit_fish_cast_sheet.png?v=1" },
       { key: "anim_rabbit_fish_reel", path: "res/Image/sprites/anim/rabbit_fish_reel_sheet.png?v=1" },
-      { key: "ui-skin-shop-land", path: "res/Image/ui/ui-skin-shop-land.png" },
+      { key: "ui-skin-shop-land", path: "res/Image/ui/ui-skin-shop-land.png?v=7" },
       { key: "ui-skin-shop-port", path: "res/Image/ui/ui-skin-shop-port.png" },
       { key: "ui-skin-coconut-land", path: "res/Image/ui/ui-skin-coconut-land.png" },
       { key: "ui-skin-coconut-port", path: "res/Image/ui/ui-skin-coconut-port.png" },
@@ -280,8 +280,8 @@
       { key: "dialog-onboard-coconut", path: "res/Image/ui/dialog-onboard-coconut.png" },
       { key: "dialog-onboard-end", path: "res/Image/ui/dialog-onboard-end.png" },
       { key: "ui-guide-btn", path: "res/Image/ui/ui-guide-btn.png" },
-      { key: "order-bubble", path: "res/Image/ui/order-bubble.png?v=3" },
-      { key: "order-bubble-skin-land", path: "res/Image/ui/order-bubble-skin-land.png?v=1" },
+      { key: "order-bubble", path: "res/Image/ui/order-bubble.png?v=4" },
+      { key: "order-bubble-skin-land", path: "res/Image/ui/order-bubble-skin-land.png?v=2" },
       { key: "e1-fish-icons", path: "res/Image/e1_fish_icons.png?v=3" },
       { key: "e3-coconuts", path: "res/Image/e3_coconuts.png?v=3" },
       { key: "e4-grilled-fish", path: "res/Image/e4_grilled_fish.png?v=2" },
@@ -4083,7 +4083,8 @@
       var bh = Math.max(this.portrait ? 64 : 68, Math.round(lines.length * lineH / 0.56));
       var padTop = Math.round(bh * 0.16);
       var bx = Math.round(headX - bw / 2);
-      var by = Math.round(headY - bh);
+      // 新需求框底尖角避让：相对头点上移 20，x 不变
+      var by = Math.round(headY - bh - 20);
       // 只降低框透明度；文字保持清晰
       var frameAlpha = Math.max(0, Math.min(1, alpha * 0.5));
       var bubbleTint = [1, 1, 1, frameAlpha];
@@ -4197,11 +4198,11 @@
     /**
      * R0045：横屏桌面带五等分——小海鱼/三文鱼/金枪鱼/金色传说/椰子汁。
      * 分布域 = land.trayBand（约半屏），非整屏宽。
-     * 每格单体 = 物体在上 + 同宽木牌(101×54)在下，格内水平居中；间距由等宽格自然均匀。
+     * R0048b：图标在上、同宽木牌+文字在正下方；不重叠；五格同大。
      */
     landShopTrayMetrics: function () {
       var land = AIGCUtils.ShopLayout && AIGCUtils.ShopLayout.land;
-      var band = (land && land.trayBand) || { left: 36, right: 546 };
+      var band = (land && land.trayBand) || { left: 19, right: 529 };
       var bandLeft = band.left;
       var bandRight = band.right;
       var usable = Math.max(1, bandRight - bandLeft);
@@ -4209,13 +4210,10 @@
       var plaqueW = 101;
       var plaqueH = 54;
       var iconSize = 32;
-      // R0045c：继续下沉贴木牌；负值越大越贴（抵消素材底透明边）
-      var gapV = -18;
       var groupW = plaqueW;
-      // R0045f：五格整体下移；木牌顶 Y（物体相对此贴紧）
-      var plaqueY = (land && land.trayPlaqueY != null) ? land.trayPlaqueY : 414;
-      var baseFootY = plaqueY - gapV;
-      var baseIconY = baseFootY - Math.round(iconSize / 2);
+      // R0048b：图标中心固定；木牌顶在图标底边之下
+      var baseIconY = (land && land.trayIconY != null) ? land.trayIconY : 428;
+      var plaqueY = (land && land.trayPlaqueY != null) ? land.trayPlaqueY : 446;
       var iconDyList = (land && land.trayIconDy) || [0, 0, 0, 0, 0];
       var cells = [];
       if (cellW + 0.01 < groupW && !this._loggedTrayBandTight) {
@@ -4227,10 +4225,10 @@
         var centerX = cellLeft + cellW / 2;
         var plaqueX = centerX - plaqueW / 2;
         var dy = iconDyList[i] || 0;
-        var iconFootY = baseFootY + dy;
         var iconY = baseIconY + dy;
-        var hitX = Math.min(plaqueX, centerX - iconSize / 2);
-        var hitY = iconY - Math.round(iconSize / 2);
+        // 椰汁叠堆脚底跟图标锚点（与空闲椰汁图标同点）
+        var iconFootY = iconY;
+        var iconTop = iconY - Math.round(iconSize / 2);
         var hitBottom = plaqueY + plaqueH;
         cells.push({
           index: i,
@@ -4246,11 +4244,28 @@
           plaqueY: plaqueY,
           plaqueW: plaqueW,
           plaqueH: plaqueH,
-          hitX: Math.round(hitX),
-          hitY: Math.round(hitY),
-          hitW: Math.round(Math.max(groupW, iconSize)),
-          hitH: Math.round(hitBottom - hitY)
+          hitX: Math.round(plaqueX),
+          hitY: Math.round(iconTop),
+          hitW: plaqueW,
+          hitH: Math.round(hitBottom - iconTop)
         });
+      }
+      if (!this._loggedTrayR0048e) {
+        this._loggedTrayR0048e = true;
+        var c0 = cells[0];
+        var gap = c0 ? c0.plaqueY - (c0.iconY + Math.round(c0.iconSize / 2)) : null;
+        var plates = (land && land.plates) || [];
+        console.log(
+          "[ShopLayout] R0048e plaque+text Y",
+          "iconY",
+          baseIconY,
+          "plaqueY",
+          plaqueY,
+          "gap",
+          gap,
+          "platesY",
+          plates[0] && plates[0].y
+        );
       }
       return {
         cells: cells,
@@ -4264,7 +4279,7 @@
         step: Math.round(cellW),
         btnW: plaqueW,
         btnPad: 0,
-        hitW: Math.round(Math.max(groupW, iconSize))
+        hitW: plaqueW
       };
     },
 
@@ -4333,7 +4348,7 @@
       }
     },
 
-    /** R0045：横屏桌面带五等分绘制（4 鱼 + 椰汁；物体上、木牌下） */
+    /** R0045/R0048b：横屏五等分——图标在上，木牌+文字在正下方且不重叠 */
     drawLandShopTray: function () {
       var state = AIGCUtils.GameState;
       var tray = this.landShopTrayMetrics();
@@ -4350,22 +4365,22 @@
           var grayTint = [0.55, 0.55, 0.55, 1];
           if (this.uiSkinChrome) {
             this.paintFishIcon(species.id, cell.iconX, cell.iconY, 32, grayTint);
+            this.button(cell.plaqueX, cell.plaqueY, cell.plaqueW, cell.plaqueH, lbl, false);
           } else {
             this.rect(cell.plaqueX, cell.plaqueY, cell.plaqueW, cell.plaqueH, [0.55, 0.52, 0.48, 0.55]);
             this.paintFishIcon(species.id, cell.iconX, cell.iconY, 30, grayTint);
-          }
-          if (this.uiSkinChrome) {
             this.button(cell.plaqueX, cell.plaqueY, cell.plaqueW, cell.plaqueH, lbl, false);
           }
         } else if (this.uiSkinChrome) {
           this.paintFishIcon(species.id, cell.iconX, cell.iconY, active ? 32 : 28);
           this.button(cell.plaqueX, cell.plaqueY, cell.plaqueW, cell.plaqueH, lbl, active);
         } else {
-          this.button(cell.plaqueX, cell.plaqueY, cell.plaqueW, cell.plaqueH, lbl, active);
           this.paintFishIcon(species.id, cell.iconX, cell.iconY, active ? 30 : 28);
+          this.button(cell.plaqueX, cell.plaqueY, cell.plaqueW, cell.plaqueH, lbl, active);
         }
       }
-      // 第 5 格：物体在上、同宽木牌在下；有成品时桌上椰汁由 drawJuiceStack 画在 iconFootY
+      // 第 5 格：木牌在下；有成品时桌上椰汁由 drawJuiceStack 画在 iconFootY
+      // R0051f：椰子汁=0 时不画成品椰汁占位图标（有货只靠 drawJuiceStack）
       var juiceCell = cells[4];
       var juiceCount = 0;
       var goods = state.bakedGoods || [];
@@ -4373,33 +4388,20 @@
         if (goods[g].recipeId === "coconut_juice") juiceCount++;
       }
       var juiceLbl = "椰子汁 " + juiceCount;
-      if (this.uiSkinChrome) {
-        if (juiceCount < 1) {
-          this.paintCenterSprite("coconut_green_juiced", juiceCell.iconX, juiceCell.iconY, 28, {});
-        }
-        this.button(
-          juiceCell.plaqueX,
-          juiceCell.plaqueY,
-          juiceCell.plaqueW,
-          juiceCell.plaqueH,
-          juiceLbl,
-          juiceCount > 0
-        );
-      } else {
-        this.button(juiceCell.plaqueX, juiceCell.plaqueY, juiceCell.plaqueW, juiceCell.plaqueH, juiceLbl, juiceCount > 0);
+      if (juiceCount < 1 && this._landJuiceEmptyLog !== "empty") {
+        this._landJuiceEmptyLog = "empty";
+        console.log("[ShopLayout] land juice empty: no desk icon, plaque only");
+      } else if (juiceCount >= 1 && this._landJuiceEmptyLog === "empty") {
+        this._landJuiceEmptyLog = "has";
       }
-      if (!this._loggedLandShopTray) {
-        this._loggedLandShopTray = true;
-        console.log(
-          "[ShopLayout] R0045d land tray iconDy",
-          "tuna",
-          cells[2] && cells[2].iconDy,
-          cells[2] && cells[2].iconY,
-          "juice",
-          cells[4] && cells[4].iconDy,
-          cells[4] && cells[4].iconFootY
-        );
-      }
+      this.button(
+        juiceCell.plaqueX,
+        juiceCell.plaqueY,
+        juiceCell.plaqueW,
+        juiceCell.plaqueH,
+        juiceLbl,
+        juiceCount > 0
+      );
       var guideIdxLand = this.firstCookableFishIndex();
       if (guideIdxLand >= 0 && guideIdxLand < 4) {
         var guideCell = cells[guideIdxLand];
@@ -4435,7 +4437,9 @@
         var sheetH = sheetHRaw > maxH ? Math.round(maxH) : sheetHRaw;
         // 格心在脚底；兔子中心约在格内 cxFrac → 平移使兔子脚底对齐 rabbit 槽
         var comboX = rabbit.x + (0.5 - comboMeta.cxFrac) * sheetH;
-        var comboY = rabbit.y + (1 - comboMeta.botFrac) * sheetH;
+        var comboYRaw = rabbit.y + (1 - comboMeta.botFrac) * sheetH;
+        // R0051：横屏合表最底边不得低于静帧脚点（y≤rabbit.y，现为 400）
+        var comboY = (!this.portrait && comboYRaw > rabbit.y) ? rabbit.y : comboYRaw;
         var halfW = sheetH * 0.5;
         if (comboX - halfW < 4) comboX = halfW + 4;
         if (comboX + halfW > this.width - 4) comboX = this.width - 4 - halfW;
@@ -4449,8 +4453,8 @@
         this._comboSheetH = sheetH;
         this._comboFootX = comboX;
         this._comboFootY = comboY;
-        if (this._comboAlignLog !== rabbitMotion.sheetKey + ":" + sheetH) {
-          this._comboAlignLog = rabbitMotion.sheetKey + ":" + sheetH;
+        if (this._comboAlignLog !== rabbitMotion.sheetKey + ":" + sheetH + ":" + Math.round(comboY)) {
+          this._comboAlignLog = rabbitMotion.sheetKey + ":" + sheetH + ":" + Math.round(comboY);
           console.log(
             "[ShopAnim] combo align rabbit",
             rabbitMotion.sheetKey,
@@ -4469,6 +4473,10 @@
             "foot",
             Math.round(comboX),
             Math.round(comboY),
+            "comboYRaw",
+            Math.round(comboYRaw),
+            "bottomCap",
+            Math.round(rabbit.y),
             "slot",
             Math.round(rabbit.x),
             Math.round(rabbit.y)
@@ -4562,6 +4570,8 @@
         var sheetH2 = this._comboSheetH || Math.round(rabbitH / 0.62);
         var comboX2 = (this._comboFootX != null ? this._comboFootX : rabbit.x) + (rabbitMotion.dx || 0);
         var comboY2 = (this._comboFootY != null ? this._comboFootY : rabbit.y) + (rabbitMotion.dy || 0);
+        // R0051：绘制时再夹一次，防止 dy 把合表底边顶过静帧脚点
+        if (!this.portrait && comboY2 > rabbit.y) comboY2 = rabbit.y;
         // 合表原画兔左炉右：不跟兔子 facing 镜像，避免炉兔左右对调
         var painted = this.paintSheetFoot(rabbitMotion.sheetKey, comboX2, comboY2, sheetH2, {
           u0: rabbitMotion.u0,
@@ -5163,7 +5173,7 @@
           }
         }
         if (!(baking.current && baking.current.recipeId === "fish_grilled")) {
-          this.drawGuideTip("点击生鱼开始烤", 220, 170);
+          this.drawGuideTip("点击生鱼开始烤制", 205, 170);
         }
         if (!this.artOn) this.rabbitBack(lgX, lgY + 20, 28);
         // 进度条/文字在兔子之上（最顶层）— R0031 绿色流光统一样式
@@ -5194,6 +5204,13 @@
           ljX = Math.round(this.shopJuicerPoint.x);
           ljY = Math.round(this.shopJuicerPoint.y - 28);
         }
+        // R0053：横屏空闲与敲开/插吸管提示共用同一高度
+        var juiceTipXLand = 520;
+        var juiceTipYLand = 150;
+        if (this.shopWorkPoint) {
+          juiceTipXLand = Math.round(this.shopWorkPoint.x);
+          juiceTipYLand = Math.round(this.shopWorkPoint.y - 110);
+        }
         if (baking.current && baking.current.recipeId === "coconut_juice") {
           if (artLayerLand) this.drawArtJuice(baking.current);
           var juiceStageLand = baking.current.stage;
@@ -5212,23 +5229,21 @@
             this.drawGuideTip(
               baking.current.taps >= 3 ? "敲开了" : "点击敲开 " + baking.current.taps + "/3",
               ljX,
-              ljY - 65
+              juiceTipYLand
             );
           } else if (juiceStageLand === "straw") {
             if (!artLayerLand) {
               this.juice(ljX, ljY, 65, false);
               if (!this.shopJuicerPoint) this.line(575, 280, 595, 220, 5, C.orange);
             }
-            this.drawGuideTip("点击插吸管", ljX, ljY - 65);
+            this.drawGuideTip("点击插吸管", ljX, juiceTipYLand);
+          }
+          if (!this._loggedLandJuiceTipAlign) {
+            this._loggedLandJuiceTipAlign = true;
+            console.log("[ShopGuide] R0053 land juice tip Y aligned", juiceTipYLand, juiceStageLand);
           }
         } else {
           if (state.ingredients.coconut > 0) {
-            var juiceTipXLand = 520;
-            var juiceTipYLand = 150;
-            if (this.shopWorkPoint) {
-              juiceTipXLand = Math.round(this.shopWorkPoint.x);
-              juiceTipYLand = Math.round(this.shopWorkPoint.y - 110);
-            }
             this.drawGuideTip("点击椰子开始制作椰汁", juiceTipXLand, juiceTipYLand);
             if (!this.uiSkinChrome) {
               this.coconut(555, 220, 22);
@@ -5286,17 +5301,21 @@
       this.paintSettlementShell(layout, "背包");
       var lineSize = this.portrait ? 15 : 16;
       var lineY0 = layout.dlgY + Math.round(layout.dlgH * 0.16);
+      var invCx = layout.dlgX + Math.round(layout.dlgW / 2);
+      var iconSize = 26;
       for (var i = 0; i < AIGCUtils.FishSpecies.length; i++) {
         var species = AIGCUtils.FishSpecies[i];
-        var fine = state.fishStock.filter(function (fish) {
-          return fish.speciesId === species.id && fish.quality === "fine";
-        }).reduce(function (total, fish) {
-          return total + Math.max(1, fish.portions || 1);
-        }, 0);
-        var row = species.name + " " + state.getFishCount(species.id) + "  优质 " + fine;
+        var row = species.name + " " + state.getFishCount(species.id);
         var rowY = lineY0 + i * 30;
-        this.paintFishIcon(species.id, layout.dlgX + 40, rowY + 12, 26);
-        this.text(row, layout.dlgX + 60, this.textYInBox(row, lineSize, rowY, 28), lineSize, C.ink, "left");
+        var rowCy = rowY + 12;
+        var sid = species.id;
+        this.drawOrderRow(invCx, rowCy, lineSize, row, iconSize, function (iconCx, iconCy) {
+          this.paintFishIcon(sid, iconCx, iconCy, iconSize);
+        }.bind(this));
+      }
+      if (!this._loggedInventoryFishCenter) {
+        this._loggedInventoryFishCenter = true;
+        console.log("[Inventory] R0052 fish rows centered without fine quality label");
       }
       this.paintSettlementLongs(layout, [
         "椰子 " + state.ingredients.coconut + "    金椰子 " + state.ingredients.goldenCoconut,
