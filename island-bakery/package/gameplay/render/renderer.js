@@ -247,7 +247,7 @@
       { key: "anim_fish_sea_gif_land_1", path: "res/Image/sprites/anim/fish_sea_gif_land_atlas1.png?v=5" },
       { key: "anim_fish_sea_gif_land_2", path: "res/Image/sprites/anim/fish_sea_gif_land_atlas2.png?v=5" },
       { key: "anim_fish_sea_gif_land_3", path: "res/Image/sprites/anim/fish_sea_gif_land_atlas3.png?v=5" },
-      { key: "anim_rabbit_fish_cast", path: "res/Image/sprites/anim/rabbit_fish_cast_sheet.png?v=1" },
+      { key: "anim_rabbit_fish_cast", path: "res/Image/sprites/anim/rabbit_fish_cast_sheet.png?v=24" },
       { key: "anim_rabbit_fish_reel", path: "res/Image/sprites/anim/rabbit_fish_reel_sheet.png?v=1" },
       { key: "ui-skin-shop-land", path: "res/Image/ui/ui-skin-shop-land.png?v=7" },
       { key: "ui-skin-shop-port", path: "res/Image/ui/ui-skin-shop-port.png" },
@@ -1329,7 +1329,7 @@
 
     /**
      * 钓鱼兔子脚底对齐座位。竿尖是精灵内部的木色尖端，旋转后仍从该点出线。
-     * footU/tipU/tipV 来自 hero_rabbit_fish.png 内容区；sheet 帧沿用同一 tip 标定。
+     * 静帧 footU/tipU/tipV 来自 hero_rabbit_fish.png；合表用当前格 rodTip UV + 实际画框。
      */
     paintFishingRabbit: function (seatX, seatY, targetH, rot, motion) {
       motion = motion || {};
@@ -1339,10 +1339,11 @@
       var painted = false;
       var frameW = 0;
       var frameH = targetH;
+      var sheetBox = null;
       // R0020：hide=true 只算竿尖（GIF 已烤静坐兔），不画静帧
       var hideSprite = !!motion.hide;
       if (motion.hasSheet && motion.sheetKey) {
-        painted = !!this.paintSheetFoot(motion.sheetKey, seatX, seatY, targetH, {
+        sheetBox = this.paintSheetFoot(motion.sheetKey, seatX, seatY, targetH, {
           u0: motion.u0,
           v0: motion.v0,
           u1: motion.u1,
@@ -1353,12 +1354,7 @@
           pivotX: motion.pivotX,
           pivotY: motion.pivotY
         });
-        if (painted) {
-          var aspect = this.sceneAspect[motion.sheetKey] || 8;
-          // 单格近似正方形 sheet：宽≈高
-          frameW = targetH;
-          frameH = targetH;
-        }
+        painted = !!sheetBox;
       }
       if (!painted) {
         var key = "hero_rabbit_fish";
@@ -1380,22 +1376,49 @@
             this.flush();
           }
         }
-      } else {
-        // sheet 脚底居中画；tip 仍按静帧 UV 相对座位推算
-        frameW = targetH;
-        frameH = targetH;
       }
-      var left2 = seatX - footU * frameW;
-      var top2 = seatY - frameH;
+      var left2;
+      var top2;
+      if (sheetBox) {
+        // R0060：合表脚底居中，出线点跟当前格杆尾，不再套静帧脚位
+        left2 = sheetBox.x;
+        top2 = sheetBox.y;
+        frameW = sheetBox.w;
+        frameH = sheetBox.h;
+        if (motion.rodTipU != null && motion.rodTipV != null) {
+          tipU = motion.rodTipU;
+          tipV = motion.rodTipV;
+        }
+      } else {
+        left2 = seatX - footU * frameW;
+        top2 = seatY - frameH;
+      }
       var px = motion.pivotX == null ? seatX : motion.pivotX;
       var py = motion.pivotY == null ? seatY : motion.pivotY;
       var dx = left2 + tipU * frameW - px;
       var dy = top2 + tipV * frameH - py;
       var c = Math.cos(rot || 0);
       var s = Math.sin(rot || 0);
+      var tipX = px + dx * c - dy * s;
+      var tipY = py + dx * s + dy * c;
+      if (sheetBox) {
+        var tipMark = (motion.sheetKey || "") + ":" + (motion.frame | 0);
+        if (this._fishRodTipLog !== tipMark) {
+          this._fishRodTipLog = tipMark;
+          console.log(
+            "[FishAnim] R0060 rodTip",
+            tipMark,
+            Math.round(tipX),
+            Math.round(tipY),
+            "uv",
+            tipU.toFixed(4),
+            tipV.toFixed(4)
+          );
+        }
+      }
       return {
-        tipX: px + dx * c - dy * s,
-        tipY: py + dx * s + dy * c
+        tipX: tipX,
+        tipY: tipY
       };
     },
 
@@ -2288,7 +2311,10 @@
         floatY += Math.cos(collection.timer / 110) * 8;
       }
       if (lineOut) {
-        this.line(rabbit.tipX, rabbit.tipY, floatX, floatY, 2, C.ink);
+        this.paintFishingLine(rabbit.tipX, rabbit.tipY, floatX, floatY, 2, C.ink, {
+          phase: collection.phase,
+          now: now
+        });
         var ripples = collection.phase === "bite" ? 3 : 2;
         for (var ripple = 0; ripple < ripples; ripple++) {
           var progress = ((now / 650 + ripple * 0.33) % 1);
@@ -2306,7 +2332,10 @@
         if (pool.indexOf(caughtId) < 0) caughtId = pool[0];
         var jumpY = collection.bubbleY - Math.sin(caughtT * Math.PI) * (portrait ? 110 : 130);
         this.paintSwimFish(caughtId, collection.bubbleX, jumpY, portrait ? 52 : 46, false, { surface: true, alpha: 0.98, scaleY: 1 });
-        this.line(rabbit.tipX, rabbit.tipY, collection.bubbleX, jumpY, 2, C.ink);
+        this.paintFishingLine(rabbit.tipX, rabbit.tipY, collection.bubbleX, jumpY, 2, C.ink, {
+          phase: collection.phase,
+          now: now
+        });
         this.text("钓到了", portrait ? this.width / 2 : 610, portrait ? 420 : 150, 28, C.cream, "center");
       }
     },
@@ -2512,6 +2541,94 @@
       var py = dx / length * width / 2;
       this.tri(x1 + px, y1 + py, x2 + px, y2 + py, x1 - px, y1 - py, color);
       this.tri(x2 + px, y2 + py, x2 - px, y2 - py, x1 - px, y1 - py, color);
+    },
+
+    /**
+     * R0058：竿尖到浮标用二次弧下垂，避免一根死直线。
+     * opts.phase 决定下垂量；opts.seaTop + opts.waterColor 可把入水后改成深色。
+     * R0061：整条线透明度 80%。
+     */
+    paintFishingLine: function (x1, y1, x2, y2, width, color, opts) {
+      opts = opts || {};
+      var lineAlpha = 0.8;
+      var withAlpha = function (c) {
+        if (!c) return c;
+        return [c[0], c[1], c[2], (c[3] == null ? 1 : c[3]) * lineAlpha];
+      };
+      color = withAlpha(color);
+      var dx = x2 - x1;
+      var dy = y2 - y1;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (len < 10) {
+        this.line(x1, y1, x2, y2, width, color);
+        return;
+      }
+      var phase = opts.phase || "";
+      var now = opts.now || Date.now();
+      var collection = AIGCUtils.Collection;
+      var sagMul = 0.24;
+      if (phase === "charging") sagMul = 0.08;
+      else if (phase === "cast_anim") {
+        var fly = Math.min(1, (collection.timer || 0) / (collection.castAnimMs || 1500));
+        sagMul = 0.08 + 0.18 * fly;
+      } else if (phase === "waiting") sagMul = 0.3;
+      else if (phase === "bite") sagMul = 0.18;
+      else if (phase === "reeling") {
+        var ten = collection.tension == null ? 0.3 : collection.tension;
+        sagMul = 0.26 * (1 - Math.min(0.8, ten));
+        if (collection.reelHeld) sagMul *= 0.55;
+      } else if (phase === "fishCaught") sagMul = 0.1;
+      var landscapeUp = !this.portrait;
+      if (landscapeUp) sagMul *= 1.35;
+      var sag = Math.min(landscapeUp ? 92 : 56, len * sagMul);
+      sag += Math.sin(now / 680) * Math.min(5, sag * 0.12);
+      // 法向鼓包：横屏上抛（朝天空），竖屏仍侧向/下垂，避免上下两点只被拉长
+      var ux = dx / len;
+      var uy = dy / len;
+      var perpX = -uy;
+      var perpY = ux;
+      if (landscapeUp) {
+        if (perpY > 0 || (Math.abs(perpY) < 0.08 && perpX < 0)) {
+          perpX = -perpX;
+          perpY = -perpY;
+        }
+      } else if (perpY < 0 || (Math.abs(perpY) < 0.08 && perpX < 0)) {
+        perpX = -perpX;
+        perpY = -perpY;
+      }
+      var along = landscapeUp ? 0.38 : 0.5;
+      var cx = x1 + dx * along + perpX * sag;
+      var cy = y1 + dy * along + perpY * sag;
+      var segs = len > 220 ? 12 : 8;
+      var px = x1;
+      var py = y1;
+      var seaTop = opts.seaTop;
+      var waterColor = withAlpha(opts.waterColor);
+      for (var i = 1; i <= segs; i++) {
+        var t = i / segs;
+        var u = 1 - t;
+        var x = u * u * x1 + 2 * u * t * cx + t * t * x2;
+        var y = u * u * y1 + 2 * u * t * cy + t * t * y2;
+        var col = color;
+        if (waterColor != null && seaTop != null && (py + y) * 0.5 >= seaTop) col = waterColor;
+        this.line(px, py, x, y, width, col);
+        px = x;
+        py = y;
+      }
+      if (this._fishLineLog !== phase) {
+        this._fishLineLog = phase;
+        console.log(
+          "[FishingArt] R0061 sag line",
+          phase,
+          landscapeUp ? "land-up" : "port-down",
+          "alpha",
+          lineAlpha,
+          "len",
+          Math.round(len),
+          "sag",
+          sag.toFixed(1)
+        );
+      }
     },
 
     textWidth: function (text, size) {
@@ -3159,14 +3276,12 @@
             var biteDrop = collection.phase === "bite" ? 18 : 0;
             fishY2 = collection.hookY + biteDrop + (struggling ? Math.cos(collection.timer / 110) * 8 : collection.phase === "waiting" ? Math.sin(collection.timer / 70) * 4 : 0);
           }
-          if (rodTipY < seaTop && fishY2 >= seaTop) {
-            var lineT = (seaTop - rodTipY) / (fishY2 - rodTipY);
-            var waterEntryX = rodTipX + lineT * (fishX - rodTipX);
-            this.line(rodTipX, rodTipY, waterEntryX, seaTop, 2, C.ink);
-            this.line(waterEntryX, seaTop, fishX, fishY2, 2, C.seaDark);
-          } else {
-            this.line(rodTipX, rodTipY, fishX, fishY2, 2, C.ink);
-          }
+          this.paintFishingLine(rodTipX, rodTipY, fishX, fishY2, 2, C.ink, {
+            phase: collection.phase,
+            now: Date.now(),
+            seaTop: seaTop,
+            waterColor: C.seaDark
+          });
           this.circle(fishX, fishY2, 7, C.orange);
           if (struggling) {
             this.fish(fishX + 12, fishY2 + 28, 22, false);
@@ -3252,7 +3367,10 @@
             var biteDrop = collection.phase === "bite" ? 20 : 0;
             fishY2 = collection.hookY + biteDrop + (struggling ? Math.cos(collection.timer / 110) * 9 : collection.phase === "waiting" ? Math.sin(collection.timer / 70) * 4 : 0);
           }
-          this.line(lsRodTipX, lsRodTipY, fishX, fishY2, 2, C.ink);
+          this.paintFishingLine(lsRodTipX, lsRodTipY, fishX, fishY2, 2, C.ink, {
+            phase: collection.phase,
+            now: Date.now()
+          });
           this.circle(fishX, fishY2, 8, C.orange);
           if (struggling) {
             this.fish(fishX + 15, fishY2 + 36, 27, false);
@@ -4817,11 +4935,11 @@
         if (this.uiSkinChrome && this.artOn) this.paintCenterSprite("coconut_green_juiced", x, y, this.portrait ? 52 : 56, {});
         else this.juice(x, y, 40);
       }
-      var titleX = isFish ? startX : (this.portrait ? Math.round(W * 0.75) : 520);
-      if (!isFish && this.uiSkinChrome && this.artOn && this.shopWorkPoint) titleX = this.shopWorkPoint.x;
-      // R0029：椰子汁完成提示上移；烤鱼标题位置不变
-      var titleY = isFish ? Math.round(H * 0.2) : Math.round(H * 0.11);
-      this.text(plating.title, titleX, titleY, 18, isFish ? C.cream : C.ink, "center");
+      // R0057：出餐标题改由顶部有底 notify；此处只保留飞行动画，不再画无底标题字
+      if (!this._loggedPlatingTitleSkip) {
+        this._loggedPlatingTitleSkip = true;
+        console.log("[ShopGuide] R0057 skip plating title text", plating.title || "");
+      }
     },
 
     drawShop: function () {
@@ -4984,7 +5102,8 @@
             this.drawGuideTip("生火 绿区点击", grillHintXPort, grillHintYPort);
             this.progress(8, kitchenY + Math.round(kitchenH * 0.85), kitchenW - 18, baking.current.cursor, baking.current.cursor, 0.4, 0.6);
           } else if (baking.current.stage === "cooking") {
-            this.drawGuideTip(baking.current.perfectFire ? "完美火势" : "烤制中", grillHintXPort, grillHintYPort);
+            // R0057：完美火势只走顶部有底 notify，此处固定「烤制中」避免无底重复
+            this.drawGuideTip("烤制中", grillHintXPort, grillHintYPort);
             if (!this.uiSkinChrome) this.rect(8, kitchenY + Math.round(kitchenH * 0.85), kitchenW - 18, 13, C.cream);
             // 烤制填充深橙（横竖屏同源）
             this.rect(8, kitchenY + Math.round(kitchenH * 0.85), (kitchenW - 18) * Math.min(1, baking.current.elapsed / baking.current.cookDuration), 13, C.orange);
@@ -5182,7 +5301,8 @@
             this.drawGuideTip("生火 绿区点击", 210, 170);
             this.progress(75, 360, 270, baking.current.cursor, baking.current.cursor, 0.4, 0.6);
           } else if (baking.current.stage === "cooking") {
-            this.drawGuideTip(baking.current.perfectFire ? "完美火势" : "烤制中", 210, 170);
+            // R0057：完美火势只走顶部有底 notify，此处固定「烤制中」避免无底重复
+            this.drawGuideTip("烤制中", 210, 170);
             if (!this.uiSkinChrome) this.rect(75, 360, 270, 20, C.cream);
             // 烤制填充深橙（横竖屏同源）
             this.rect(75, 360, 270 * Math.min(1, baking.current.elapsed / baking.current.cookDuration), 20, C.orange);

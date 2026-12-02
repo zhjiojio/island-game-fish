@@ -1,5 +1,32 @@
 # 烤鱼店
 
+## 完成反馈文案
+
+### R0057｜2026-11-29｜待用户验收
+
+- 用户原始反馈：烤鱼完成时出现两遍「外焦里嫩」「完美火势」「椰子汁制作完成」等，要求去掉没有背景色的重复文字。
+- 区域/子区域：烤鱼店 / 完成与阶段提示。
+- 根因：顶部有底 `notify` 与店内无底 `drawGuideTip`（完美火势）/`drawPlating` 出餐标题并行。
+- 采用方案：烤制指引固定「烤制中」；出餐只飞行动画不画标题字；椰汁 finish 补 `notify("椰子汁完成")`。
+- 改动范围：`renderer.js`、`baking.js`、`index.html`（`renderer?v=166`、`baking?v=14`）。
+- 设计：`docs/codeMonkey/specs/2026-11-29--16-烤鱼店完成反馈重复无底文字去除-design.md`。
+- 自测：代码审查确认无底标题已删、烤制 tip 固定、椰汁 notify 已接；浏览器实机未实测。
+- 关联历史：R0029。
+
+## 音效
+
+### R0055｜2026-11-29｜待用户验收
+
+- 用户原始反馈：椰子汁制作成功音效换成 `ui/正确胜利成功-游戏提示_系统提示_爱给网_aigei_com.wav`；「钓到鱼了」同时刻也换同一文件。
+- 根因：椰汁 `Baking.finish` 与钓鱼 `fishResult` 均播 `common.success`；无椰汁/`钓到鱼了` 专用成功 ID。
+- 采用方案：CATALOG 增 `ui.victory` / `juice.done` 指向该 wav；椰汁 finish → `juice.done`；fishResult → `ui.victory`（保留 `ui.settle_open`）；烤鱼完成仍 `common.success`；`fish.catch` 不改。
+- 改动范围：`sound-manager.js`、`baking.js`、`collection.js`、`Audio/README.md`、`index.html`（`sound-manager?v=10`、`baking?v=11`、`collection?v=9`）。
+- 设计：`2026-11-29--15-烤鱼店椰汁制作成功音效替换-design.md`。
+- 自测：脚本确认两 ID 同路径且文件存在（148524 字节）；接线含 R0055 日志；浏览器实播未实测。
+- **补丁 R0055b**：用户反馈偏大 → `juice.done` / `ui.victory` 播放 `volume: 0.6`；`baking?v=12`、`collection?v=10`。设计 `2026-11-29--15-R0055成功音效音量60-design.md`。
+- **补丁 R0055c**：烤鱼制作成功也改 `juice.done` vol 0.6（与椰汁一致）；`baking?v=13`。设计 `2026-11-29--15-烤鱼成功音效对齐椰汁-design.md`。
+- 关联历史：无。
+
 ## 椰汁提示
 
 ### R0053｜2026-11-28｜待用户验收

@@ -188,7 +188,10 @@
       this.timer = 0;
       // R0001：与 FishingAnims.rabbit_fish_cast.durationMs 对齐，避免动画未播完就进 waiting
       this.castAnimMs = 1500;
-      if (AIGCUtils.SoundManager) AIGCUtils.SoundManager.play("fish.cast");
+      if (AIGCUtils.SoundManager) {
+        AIGCUtils.SoundManager.play("fish.cast");
+        console.log("[Sound] R0057 cast sfx fish.cast throw.mp3");
+      }
       console.log("[Prototype] Cast released → cast_anim", this.power.toFixed(2), this.accurateCast, this.waitDuration);
       if (AIGCUtils.EventBus && typeof AIGCUtils.EventBus.emit === "function") {
         AIGCUtils.EventBus.emit("anim:play", { actorId: "fish_rabbit", clipId: "rabbit_fish_cast", force: true, lockMs: 1500, restart: true, fallbackKey: "hero_rabbit_fish", facing: 1 });
@@ -267,7 +270,9 @@
       this.escapedFish = this.chooseFish();
       if (AIGCUtils.SoundManager) {
         AIGCUtils.SoundManager.stopLoop("fish.reel");
+        // R0056：鱼跑了 → fail.mp3
         AIGCUtils.SoundManager.play("common.fail");
+        console.log("[Sound] R0056 fishEscaped sfx common.fail", reason);
       }
       EventBus.emit("collection:escaped", { reason: reason });
       console.log(
@@ -502,9 +507,12 @@
         if (this.timer >= 850) {
           this.phase = "fishResult";
           // 钓鱼结果 / 椰林结算 / 离线领取共用 ui.settle_open
+          // R0055：「钓到鱼了」成功提示改 ui.victory（金币弹窗音保留）
+          // R0055b：成功音量 0.6
           if (AIGCUtils.SoundManager) {
             AIGCUtils.SoundManager.play("ui.settle_open");
-            AIGCUtils.SoundManager.play("common.success");
+            AIGCUtils.SoundManager.play("ui.victory", { volume: 0.6 });
+            console.log("[Sound] R0055b fishResult sfx ui.victory vol=0.6");
           }
         }
       }

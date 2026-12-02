@@ -59,4 +59,12 @@
 | R0052 | 2026-11-27 | 背包/生鱼列表 | 生鱼行居中；去掉「优质 x」 | 待用户验收 | 无 | `docs/PdeMonster/island-bakery__背包.md` |
 | R0053 | 2026-11-28 | 烤鱼店/横屏椰汁提示 | 敲开/插吸管与空闲「点击椰子开始制作椰汁」同高 | 待用户验收 | R0028 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
 | R0054 | 2026-11-29 | 交付/Yoola 打包合规 | 禁词「游戏」与 title；接入桌面快捷方式；checklist；打 zip | 待用户验收 | R0038 | `docs/codeMonkey/specs/2026-11-29--12-Yoola校验禁词与快捷方式打包合规-design.md` |
+| R0055 | 2026-11-29 | 烤鱼店+钓鱼区/成功音效 | 椰汁/钓到鱼了/烤鱼成功共用爱给网 wav；R0055b 音量 0.6；R0055c 烤鱼对齐 | 待用户验收 | 无 | `docs/PdeMonster/island-bakery__烤鱼店.md` `docs/PdeMonster/island-bakery__钓鱼区.md` |
+| R0056 | 2026-11-29 | 钓鱼区/鱼跑了音效 | common.fail 改为 ui/fail.mp3 | 待用户验收 | 无 | `docs/PdeMonster/island-bakery__钓鱼区.md` |
+| R0057 | 2026-11-29 | 烤鱼店/完成反馈文案 | 去掉无底重复字；椰汁补有底 notify | 待用户验收 | R0029 | `docs/PdeMonster/island-bakery__烤鱼店.md` |
+| R0057 | 2026-11-29 | 钓鱼区/抛竿音效 | fish.cast 改为 fish/throw.mp3 | 待用户验收 | 无 | `docs/PdeMonster/island-bakery__钓鱼区.md` |
+| R0058 | 2026-11-29 | 钓鱼区/抛竿鱼线 | 抛出后鱼线由死直线改为下垂弧线 | 已重新打开 | 无 | `docs/PdeMonster/island-bakery__钓鱼区.md` |
+| R0059 | 2026-11-29 | 钓鱼区/横屏鱼线方向 | 横屏改为上抛弧，不再朝下垂 | 待用户验收 | R0058 | `docs/PdeMonster/island-bakery__钓鱼区.md` |
+| R0060 | 2026-11-29 | 钓鱼区/动画竿尖跟线 | 抛竿/咬钩/拉锯时鱼线左端跟当前帧杆尾 | 待用户验收 | R0058/R0059 | `docs/PdeMonster/island-bakery__钓鱼区.md` |
+| R0061 | 2026-11-29 | 钓鱼区/鱼线透明度 | 钓鱼线透明度改为 80% | 待用户验收 | R0058 | `docs/PdeMonster/island-bakery__钓鱼区.md` |
 | R0038 | 2026-11-22 | 启动/交付包体 | 音效目录大小写致主包超限；脚手架扫描报错 | 待用户验收 | R0037 | `docs/PdeMonster/island-bakery__启动加载.md` |

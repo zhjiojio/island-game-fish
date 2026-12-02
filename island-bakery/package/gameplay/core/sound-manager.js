@@ -14,17 +14,21 @@
     "common.coin": "res/Audio/common/coin.mp3",
     // 用户：胜利音效.wav
     "common.success": "res/Audio/common/success.wav",
-    // 暂无独立失败音 → 复用按钮
-    "common.fail": "res/Audio/ui/click.wav",
-    // 用户：钓鱼-抛竿&收杆音效.mp3
-    "fish.cast": "res/Audio/fish/cast_reel.mp3",
+    // R0055：椰汁完成 /「钓到鱼了」专用成功提示（爱给网 wav）
+    "ui.victory": "res/Audio/ui/victory-success-tip.wav",
+    "juice.done": "res/Audio/ui/victory-success-tip.wav",
+    // R0056：鱼跑了失败音 → ui/fail.mp3
+    "common.fail": "res/Audio/ui/fail.mp3",
+    // R0057：抛竿专用 throw.mp3；咬钩/收杆仍用 cast_reel
+    "fish.cast": "res/Audio/fish/throw.mp3",
     "fish.bite": "res/Audio/fish/cast_reel.mp3",
     "fish.catch": "res/Audio/fish/cast_reel.mp3",
     // 用户：钓鱼-拉鱼线时的循环音效（flac→wav）
     "fish.reel": "res/Audio/fish/reel_loop.wav",
-    // 用户：椰子点击音效（flac→wav）
+    // 用户：椰子点击音效（flac→wav）；点中下落物改用 ui/coin.wav（2026-11-29）
     "coco.shake": "res/Audio/coco/tap.wav",
-    "coco.catch": "res/Audio/coco/tap.wav",
+    "coco.catch": "res/Audio/ui/coin.wav",
+    // 未接到落地上：仍用 tap
     "coco.miss_crack": "res/Audio/coco/tap.wav",
     "juice.crack": "res/Audio/coco/tap.wav",
     "shop.ingredient": "res/Audio/coco/tap.wav",
@@ -74,6 +78,7 @@
     _lastPlayAt: {},
     _activeLoops: {},
     _throttleMs: 80,
+    _loggedCocoCatchPath: false,
 
     init: function () {
       try {
@@ -194,6 +199,10 @@
       if (typeof KwaiMedia === "undefined" || !KwaiMedia.Audio) return false;
       var vol = options && options.volume !== undefined ? options.volume : 1;
       KwaiMedia.Audio.playSfx(path, vol);
+      if (id === "coco.catch" && !AIGCUtils.SoundManager._loggedCocoCatchPath) {
+        AIGCUtils.SoundManager._loggedCocoCatchPath = true;
+        console.log("[Sound] coco.catch path", path);
+      }
       return true;
     },
 

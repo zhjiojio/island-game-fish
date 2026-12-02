@@ -262,6 +262,7 @@
       var motion = hasSheet
         ? { rot: 0, scaleY: 1, dx: 0, dy: 0, alpha: 1 }
         : this.proceduralMotion(clip.procedural, progress, phase, actor);
+      var rodTip = hasSheet && clip.rodTips && clip.rodTips[frame] ? clip.rodTips[frame] : null;
       return {
         clipId: actor.clipId,
         key: hasSheet ? clip.sheetKey : (actor.fallbackKey || clip.fallbackKey || ""),
@@ -270,6 +271,8 @@
         combinedGrill: !!(hasSheet && clip.combinedGrill),
         frame: frame,
         frameCount: clip.frameCount || 1,
+        rodTipU: rodTip ? rodTip[0] : null,
+        rodTipV: rodTip ? rodTip[1] : null,
         u0: u0,
         v0: v0,
         u1: u1,

@@ -144,9 +144,16 @@
         timer: 0
       };
       this.current = null;
+      // R0057：椰汁完成补顶部有底提示（烤鱼品质已由 baking:qte → notify，避免再叠无底出餐字）
+      if (this.plating.recipeId === "coconut_juice" && AIGCUtils.Game && AIGCUtils.Game.notify) {
+        AIGCUtils.Game.notify("椰子汁完成");
+        console.log("[ShopGuide] R0057 juice done notify with backdrop");
+      }
       if (AIGCUtils.SoundManager) {
         AIGCUtils.SoundManager.stopLoop("shop.grill_loop");
-        AIGCUtils.SoundManager.play("common.success");
+        // R0055c：烤鱼/椰汁制作成功统一 juice.done，音量 0.6
+        AIGCUtils.SoundManager.play("juice.done", { volume: 0.6 });
+        console.log("[Sound] R0055c baking done sfx juice.done vol=0.6", this.plating.recipeId);
       }
       EventBus.emit("baking:done", this.plating);
       console.log("[Prototype] Production plated", this.plating.title, unitPrice);
